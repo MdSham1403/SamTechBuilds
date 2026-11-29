@@ -104,7 +104,7 @@
   };
   collapse("[data-render='projects-more']", 2, "See more projects");
   collapse("[data-render='faq']", 4, "More questions");
-  collapse("[data-render='pricing']", 3, "See all pricing");
+  collapse("[data-render='pricing']", 4, "See all pricing");
 
   // ---------- Contact details (single source: config.js) ----------
   const C = S.contact;

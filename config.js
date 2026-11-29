@@ -124,14 +124,15 @@ window.SITE = {
 
   // Introductory prices and scope are editable here. Confirm the scope limits before launch.
   pricing: {
-    note: "These are introductory starting prices, not fixed quotations. Final pricing depends on your requirements. Hosting, domain names, paid third-party services and revisions beyond the agreed rounds are not included unless stated in your quote.",
+    note: "Prices shown are starting estimates and may vary depending on project scope, features, integrations and custom requirements. A final quotation will be shared after understanding your needs. Domain, hosting, paid APIs, third-party subscriptions and additional services may incur separate charges where applicable.",
     items: [
-      { name: "Landing Page", tag: "Web", service: "Web Development", price: "From ₹2,999", detail: "One responsive page with an enquiry form. One revision round.", cta: "Get this started" },
-      { name: "Portfolio Website", tag: "Web", service: "Web Development", price: "From ₹3,999", detail: "Up to five responsive pages. Two revision rounds.", cta: "Get this started" },
-      { name: "Business Website", tag: "Web", service: "Web Development", price: "From ₹5,999", detail: "Up to eight pages, enquiry integration and basic SEO setup. Two revision rounds.", cta: "Get this started" },
-      { name: "Excel Dashboard", tag: "Analytics", service: "Dashboards & Data Analytics", price: "From ₹1,999", detail: "Cleaned data, summary dashboard, charts and filters built on your Excel data.", cta: "Get this started" },
-      { name: "Custom Software", tag: "Software", service: "Business Automation & Custom Software", price: "Request a quote", detail: "Scoped after a requirements discussion.", cta: "Request a quote" },
-      { name: "Business Automation", tag: "Automation", service: "Business Automation & Custom Software", price: "Request a quote", detail: "Scoped around the workflow you want to automate.", cta: "Request a quote" }
+      { name: "Landing Page", tag: "Web", service: "Web Development", price: "From ₹4,499", detail: "One responsive page with an enquiry form. One revision round.", cta: "Get this started" },
+      { name: "Portfolio Website", tag: "Web", service: "Web Development", price: "From ₹5,499", detail: "Up to five responsive pages. Two revision rounds.", cta: "Get this started" },
+      { name: "Business Website", tag: "Web", service: "Web Development", price: "From ₹8,999", detail: "Up to eight pages, enquiry integration and basic SEO setup. Two revision rounds.", cta: "Get this started" },
+      { name: "Excel Dashboard / MIS", tag: "Analytics", service: "Dashboards & Data Analytics", price: "From ₹2,999", detail: "Cleaned data, summary dashboard, charts and filters built on your Excel data.", cta: "Get this started" },
+      { name: "Custom Business Dashboard", tag: "Analytics", service: "Dashboards & Data Analytics", price: "From ₹5,999", detail: "A web-based dashboard built around your data, reports and KPIs.", cta: "Get this started" },
+      { name: "Workflow Automation", tag: "Automation", service: "Business Automation & Custom Software", price: "From ₹4,999", detail: "Automates a repetitive manual process, such as reports or notifications, scoped around your workflow.", cta: "Get this started" },
+      { name: "Custom Web Application", tag: "Software", service: "Business Automation & Custom Software", price: "Custom Quote", detail: "Scoped after a requirements discussion.", cta: "Request a quote" }
     ]
   },
 
