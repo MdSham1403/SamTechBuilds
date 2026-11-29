@@ -82,12 +82,38 @@
   fill("faq", S.faq.map((f) => `<details class="faq reveal"><summary>${esc(f[0])}</summary><p>${esc(f[1])}</p></details>`).join(""));
   fill("footer-services", S.services.map((s) => `<li><a href="#services">${esc(s.title)}</a></li>`).join("") + `<li class="fsub">Also: ${esc(S.additional.join(", "))}</li>`);
 
+  // ---------- Collapsible "See more" sections ----------
+  const collapse = (containerSel, limit, label) => {
+    const wrap = $(containerSel); if (!wrap) return;
+    const kids = [...wrap.children];
+    if (kids.length <= limit) return;
+    kids.forEach((el, i) => { if (i >= limit) { el.classList.add("collapsed-item"); el.hidden = true; } });
+    const toggle = document.createElement("button");
+    toggle.className = "btn btn-ghost btn-sm see-more-btn";
+    toggle.textContent = label || `See more (${kids.length - limit})`;
+    toggle.setAttribute("aria-expanded", "false");
+    const lessLabel = "Show less";
+    wrap.after(toggle);
+    toggle.addEventListener("click", () => {
+      const show = toggle.getAttribute("aria-expanded") === "false";
+      kids.forEach((el, i) => { if (i >= limit) { el.hidden = !show; if (show) el.classList.add("in"); } });
+      toggle.setAttribute("aria-expanded", show);
+      toggle.textContent = show ? lessLabel : (label || `See more (${kids.length - limit})`);
+      if (!show) wrap.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  };
+  collapse("[data-render='projects-more']", 2, "See more projects");
+  collapse("[data-render='faq']", 4, "More questions");
+  collapse("[data-render='pricing']", 3, "See all pricing");
+
   // ---------- Contact details (single source: config.js) ----------
   const C = S.contact;
   $$("[data-email]").forEach((a) => { a.href = `mailto:${C.email}`; a.textContent = C.email; });
   $$("[data-email-btn]").forEach((a) => { a.href = `mailto:${C.email}`; });
   $$("[data-github]").forEach((a) => { a.href = C.github; });
   $$("[data-linkedin]").forEach((a) => { a.href = C.linkedin; });
+  if (C.instagram) $$("[data-instagram]").forEach((a) => { a.href = C.instagram; });
+  if (C.telegram) $$("[data-telegram]").forEach((a) => { a.href = C.telegram; });
   $$("[data-location]").forEach((el) => { el.textContent = C.location; });
   const waOk = /^\d{10,15}$/.test(C.whatsapp || "");
   if (waOk) $$("[data-wa]").forEach((a) => { a.href = `https://wa.me/${C.whatsapp}?text=${encodeURIComponent(C.whatsappMessage)}`; });

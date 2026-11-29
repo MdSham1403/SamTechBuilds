@@ -8,6 +8,8 @@ window.SITE = {
     whatsappMessage: "Hi Sam Tech Builds, I'd like to discuss a project.",
     github: "https://github.com/MdSham1403",
     linkedin: "https://www.linkedin.com/in/samtechbuilds/",
+    instagram: "https://www.instagram.com/samtechbuilds/",
+    telegram: "https://t.me/SamTechBuilds",
     location: "Chennai, Tamil Nadu, India"
   },
 
@@ -63,6 +65,11 @@ window.SITE = {
 
   // Status is part of "kind". Only live demo links that exist are listed. Confirm statuses before launch.
   projects: [
+    { featured: true, name: "S Ameer Ali Bullet Spare Parts", kind: "Client project · Live", preview: "dash",
+      tags: ["React", "Vite", "TypeScript", "Supabase", "ImageKit"],
+      desc: "Full-featured e-commerce catalogue and inventory management website for a Royal Enfield spare parts shop in Chennai, with real-time stock tracking, parts search, and admin dashboard.",
+      stats: [["500+", "Parts listed"], ["Live", "Production site"], ["Chennai", "Local business"]],
+      links: [{ type: "live", label: "Visit Website", url: "https://ameeralibulletspares.in/" }] },
     { featured: true, name: "UAM InsightX", kind: "Personal project · Prototype", preview: "dash",
       tags: ["Flask", "React"],
       desc: "Excel reporting and analytics dashboard that handles UAM operational reporting and visual insights.",
