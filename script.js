@@ -43,7 +43,6 @@
   fill("additional", S.additional.map((t) => `<li>${esc(t)}</li>`).join(""));
 
   // ---------- Featured products + detail dialog ----------
-  // Previews are CSS mockups (labelled as illustrative), not screenshots.
   const FV = {
     cf: '<div class="mk"><aside><i></i><i></i><i></i><i></i></aside><div class="mk-m"><div class="k3"><b><s></s>Students</b><b><s></s>Enquiries</b><b><s></s>Fees</b></div><div class="ln"><span>Follow-up</span><em>Today</em></div><div class="ln"><span>Admission</span><em class="g">Admitted</em></div><div class="att"><i class="on"></i><i class="on"></i><i></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div></div></div>',
     sp: '<div class="mk"><div class="mk-m wide"><div class="sbar"></div><div class="tr"><span>Product A</span><u style="--w:80%"></u></div><div class="tr"><span>Product B</span><u style="--w:55%"></u></div><div class="tr"><span>Product C</span><u style="--w:18%" class="lo"></u><em class="am">Low stock</em></div><div class="tr"><span>Product D</span><u style="--w:66%"></u></div></div><div class="inv"><b>Invoice</b><i></i><i></i><i class="s"></i><em>Paid</em></div></div>',
@@ -71,16 +70,19 @@
   dlg.addEventListener("close", () => document.documentElement.classList.remove("lock"));
   fill("projects-featured", S.projects.filter((p) => p.featured).map(projectCard).join(""));
   fill("projects-more", S.projects.filter((p) => !p.featured).map(projectCard).join(""));
+
+  // Skills — merged into Services section
   fill("skills", S.skills.map((g) => `<details class="card spot reveal"><summary><h3>${icon(g.icon)}${esc(g.title)}</h3></summary>${lis(g.items, "pills")}</details>`).join(""));
-  const wide = matchMedia("(min-width:701px)").matches; // on phones only the first two groups start open
+  const wide = matchMedia("(min-width:701px)").matches;
   $$(".stack details").forEach((d, i) => { d.open = wide || i < 2; });
+
   fill("process", S.process.map((s) => `<li class="reveal"><h3>${esc(s.title)}</h3><p>${esc(s.text)}</p></li>`).join(""));
   fill("pricing", S.pricing.items.map((i) => `
     <article class="card pcard spot reveal"><p class="ptag">${esc(i.tag)}</p><h3 class="pname">${esc(i.name)}</h3><p class="pprice${/\d/.test(i.price) ? "" : " q"}">${esc(i.price)}</p><p class="pd">${esc(i.detail)}</p>
       <a class="link" href="#contact" data-service="${esc(i.service)}">${esc(i.cta)}</a></article>`).join(""));
   fill("pricing-note", esc(S.pricing.note));
   fill("faq", S.faq.map((f) => `<details class="faq reveal"><summary>${esc(f[0])}</summary><p>${esc(f[1])}</p></details>`).join(""));
-  fill("footer-services", S.services.map((s) => `<li><a href="#services">${esc(s.title)}</a></li>`).join("") + `<li class="fsub">Also: ${esc(S.additional.join(", "))}</li>`);
+  fill("footer-services", S.services.map((s) => `<li><a href="#services">${esc(s.title)}</a></li>`).join(""));
 
   // ---------- Collapsible "See more" sections ----------
   const collapse = (containerSel, limit, label) => {
@@ -116,8 +118,18 @@
   if (C.telegram) $$("[data-telegram]").forEach((a) => { a.href = C.telegram; });
   $$("[data-location]").forEach((el) => { el.textContent = C.location; });
   const waOk = /^\d{10,15}$/.test(C.whatsapp || "");
-  if (waOk) $$("[data-wa]").forEach((a) => { a.href = `https://wa.me/${C.whatsapp}?text=${encodeURIComponent(C.whatsappMessage)}`; });
-  else { $$("[data-wa], [data-wa-row]").forEach((el) => (el.hidden = true)); console.warn("WhatsApp number in config.js is still a placeholder — WhatsApp buttons are hidden."); }
+  if (waOk) {
+    const waUrl = `https://wa.me/${C.whatsapp}?text=${encodeURIComponent(C.whatsappMessage)}`;
+    $$("[data-wa]").forEach((a) => { a.href = waUrl; });
+    // Floating WhatsApp button
+    const waFloat = $("[data-wa-float]");
+    if (waFloat) { waFloat.href = waUrl; waFloat.hidden = false; }
+  } else {
+    $$("[data-wa], [data-wa-row]").forEach((el) => (el.hidden = true));
+    const waFloat = $("[data-wa-float]");
+    if (waFloat) waFloat.hidden = true;
+    console.warn("WhatsApp number in config.js is still a placeholder — WhatsApp buttons are hidden.");
+  }
   $("#year").textContent = new Date().getFullYear();
 
   // ---------- Header, mobile menu ----------
@@ -204,7 +216,7 @@
     e.preventDefault();
     const bad = validate();
     if (bad) { say("Please fix the highlighted fields.", "bad"); bad.focus(); return; }
-    if (form.elements["bot-field"].value) { say("Thank you — your enquiry has been sent.", "ok"); form.reset(); return; } // silent bot trap
+    if (form.elements["bot-field"].value) { say("Thank you — your enquiry has been sent.", "ok"); form.reset(); return; }
     submit.disabled = true; const label = submit.textContent; submit.textContent = "Sending…"; say("Sending your enquiry…");
     const data = new FormData(form);
     const [viaForms, viaTelegram] = await Promise.all([
@@ -212,7 +224,6 @@
       post("/.netlify/functions/send-telegram", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.fromEntries(data)) }),
     ]);
     submit.disabled = false; submit.textContent = label;
-    // Success is shown only if at least one channel confirmed receipt.
     if (viaForms || viaTelegram) {
       say("Thank you — your enquiry has been sent. We'll get back to you soon.", "ok");
       form.reset(); $$("[aria-invalid]", form).forEach((el) => el.setAttribute("aria-invalid", "false"));
