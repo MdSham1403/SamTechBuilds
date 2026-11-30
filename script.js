@@ -29,13 +29,22 @@
     mobile: '<div class="phone"><b></b><b></b><b class="s"></b><b class="a"></b></div>',
     grid: '<div class="dots"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div>',
   };
-  const projectCard = (p) => `
-    <article class="card proj spot reveal"><div class="pv" aria-hidden="true">${PV[p.preview] || ""}</div>
-      <div class="pbody"><p class="kind">${esc(p.kind)}</p><h3>${esc(p.name)}</h3><p>${esc(p.desc)}</p>
+
+  // Project card — adds client-highlight class for client projects
+  const projectCard = (p) => {
+    const isClient = p.client === true;
+    const cls = isClient ? "card proj spot reveal client-highlight" : "card proj spot reveal";
+    return `
+    <article class="${cls}"><div class="pv${isClient ? " fp-pv" : ""}" aria-hidden="true">${PV[p.preview] || ""}</div>
+      <div class="pbody">
+      ${isClient ? '<span class="client-badge">Live Client Project</span>' : ""}
+      <p class="kind">${esc(p.kind)}</p><h3>${esc(p.name)}</h3><p>${esc(p.desc)}</p>
       ${p.stats ? `<dl class="stats">${p.stats.map((s) => `<div><dd>${esc(s[0])}</dd><dt>${esc(s[1])}</dt></div>`).join("")}</dl>` : ""}
       ${lis(p.tags, "tags")}
       ${p.links.length ? `<div class="plinks">${p.links.map((l) => `<a class="btn btn-sm ${l.type === "code" ? "btn-ghost" : "btn-primary"}" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(l.label)}: ${esc(p.name)} (opens in a new tab)">${esc(l.label)}</a>`).join("")}</div>` : ""}
       </div></article>`;
+  };
+
   fill("services", S.services.map((s, i) => `
     <article class="card spot reveal prim-card"><span class="num" aria-hidden="true">0${i + 1}</span>${icon(s.icon)}
       <h3>${esc(s.title)}</h3><p>${esc(s.blurb)}</p>${lis(s.items, "ticks")}
@@ -128,6 +137,9 @@
     $$("[data-wa], [data-wa-row]").forEach((el) => (el.hidden = true));
     const waFloat = $("[data-wa-float]");
     if (waFloat) waFloat.hidden = true;
+    // Also hide mobile sticky WA button
+    const msWa = $(".ms-wa");
+    if (msWa) msWa.hidden = true;
     console.warn("WhatsApp number in config.js is still a placeholder — WhatsApp buttons are hidden.");
   }
   $("#year").textContent = new Date().getFullYear();
@@ -189,12 +201,25 @@
 
   // ---------- Enquiry form ----------
   const form = $("#enquiryForm"), status = $("#formStatus"), submit = $("#submitBtn");
+  const progressBars = $$(".form-progress span");
   const rules = {
     name: (v) => v.trim().length < 2 && "Please enter your name.",
     email: (v) => !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) && "Please enter a valid email address.",
     service: (v) => !v && "Please choose a service.",
     message: (v) => v.trim().length < 10 && "Please describe your project (at least 10 characters).",
   };
+
+  // Form progress indicator
+  const updateProgress = () => {
+    const fields = ["name", "email", "service", "message"];
+    const filled = fields.filter((k) => {
+      const v = form.elements[k]?.value;
+      return v && !rules[k](v);
+    }).length;
+    const level = Math.min(Math.ceil((filled / fields.length) * progressBars.length), progressBars.length);
+    progressBars.forEach((bar, i) => bar.classList.toggle("active", i < level));
+  };
+
   const validate = () => {
     let first = null;
     Object.keys(rules).forEach((k) => {
@@ -211,24 +236,48 @@
     try { const r = await fetch(url, { ...init, signal: ctl.signal }); return r.ok; }
     catch { return false; } finally { clearTimeout(timer); }
   };
-  Object.keys(rules).forEach((k) => { const f = form.elements[k]; f.addEventListener("blur", () => { const m = rules[k](f.value); $(`#e-${k}`).textContent = m || ""; f.setAttribute("aria-invalid", m ? "true" : "false"); }); });
+  Object.keys(rules).forEach((k) => {
+    const f = form.elements[k];
+    f.addEventListener("blur", () => {
+      const m = rules[k](f.value);
+      $(`#e-${k}`).textContent = m || "";
+      f.setAttribute("aria-invalid", m ? "true" : "false");
+      updateProgress();
+    });
+    f.addEventListener("input", () => updateProgress());
+  });
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     const bad = validate();
     if (bad) { say("Please fix the highlighted fields.", "bad"); bad.focus(); return; }
-    if (form.elements["bot-field"].value) { say("Thank you — your enquiry has been sent.", "ok"); form.reset(); return; }
-    submit.disabled = true; const label = submit.textContent; submit.textContent = "Sending…"; say("Sending your enquiry…");
+    if (form.elements["bot-field"].value) { say("Thank you — your enquiry has been sent.", "ok"); form.reset(); updateProgress(); return; }
+    submit.disabled = true; submit.classList.add("sending"); const label = submit.textContent; submit.textContent = "Sending…"; say("Sending your enquiry…");
     const data = new FormData(form);
     const [viaForms, viaTelegram] = await Promise.all([
       post("/", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams(data).toString() }),
       post("/.netlify/functions/send-telegram", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.fromEntries(data)) }),
     ]);
-    submit.disabled = false; submit.textContent = label;
+    submit.disabled = false; submit.classList.remove("sending"); submit.textContent = label;
     if (viaForms || viaTelegram) {
       say("Thank you — your enquiry has been sent. We'll get back to you soon.", "ok");
-      form.reset(); $$("[aria-invalid]", form).forEach((el) => el.setAttribute("aria-invalid", "false"));
+      form.reset(); updateProgress(); $$("[aria-invalid]", form).forEach((el) => el.setAttribute("aria-invalid", "false"));
     } else {
       say(`We couldn't send your enquiry. Please try again, or email us at ${C.email}.`, "bad");
     }
   });
+
+  // ---------- Mobile sticky bar — show/hide on scroll ----------
+  const mobileSticky = $("#mobileSticky");
+  if (mobileSticky) {
+    let lastY = 0, ticking = false;
+    const checkSticky = () => {
+      const footer = $(".footer");
+      const footerTop = footer ? footer.getBoundingClientRect().top : Infinity;
+      const inFooter = footerTop < window.innerHeight;
+      mobileSticky.style.transform = inFooter ? "translateY(100%)" : "";
+      lastY = scrollY;
+      ticking = false;
+    };
+    addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(checkSticky); } }, { passive: true });
+  }
 })();

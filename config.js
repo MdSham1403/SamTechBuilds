@@ -65,7 +65,7 @@ window.SITE = {
 
   // Status is part of "kind". Only live demo links that exist are listed. Confirm statuses before launch.
   projects: [
-    { featured: true, name: "S Ameer Ali Bullet Spare Parts", kind: "Client project · Live", preview: "dash",
+    { featured: true, client: true, name: "S Ameer Ali Bullet Spare Parts", kind: "Client project · Live", preview: "dash",
       tags: ["React", "Vite", "TypeScript", "Supabase", "ImageKit"],
       desc: "Full-featured e-commerce catalogue and inventory management website for a Royal Enfield spare parts shop in Chennai, with real-time stock tracking, parts search, and admin dashboard.",
       stats: [["500+", "Parts listed"], ["Live", "Production site"], ["Chennai", "Local business"]],
