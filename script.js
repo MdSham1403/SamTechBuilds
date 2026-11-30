@@ -45,11 +45,28 @@
       </div></article>`;
   };
 
+  // Compact project card for horizontal scroll
+  const compactCard = (p) => {
+    const isClient = p.client === true;
+    return `
+    <article class="card spot compact-proj${isClient ? " client-highlight" : ""}">
+      <div class="compact-pv" aria-hidden="true">${PV[p.preview] || ""}</div>
+      <div class="compact-body">
+        ${isClient ? '<span class="client-badge">Client</span>' : ""}
+        <p class="kind">${esc(p.kind)}</p><h3>${esc(p.name)}</h3>
+        <p class="compact-desc">${esc(p.desc)}</p>
+        ${lis(p.tags.slice(0, 3), "tags")}
+        ${p.links.length ? `<div class="plinks">${p.links.map((l) => `<a class="btn btn-sm btn-primary" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.label)}</a>`).join("")}</div>` : ""}
+      </div></article>`;
+  };
+
   fill("services", S.services.map((s, i) => `
     <article class="card spot reveal prim-card"><span class="num" aria-hidden="true">0${i + 1}</span>${icon(s.icon)}
       <h3>${esc(s.title)}</h3><p>${esc(s.blurb)}</p>${lis(s.items, "ticks")}
       <a class="link" href="#contact" data-service="${esc(s.service)}">Get started</a></article>`).join(""));
-  fill("additional", S.additional.map((t) => `<li>${esc(t)}</li>`).join(""));
+
+  // Additional services as compact inline pills
+  fill("additional", S.additional.map((t) => `<span class="addl-pill">${esc(t)}</span>`).join(""));
 
   // ---------- Featured products + detail dialog ----------
   const FV = {
@@ -64,7 +81,7 @@
       <div class="fp-body"><p class="kind">${esc(f.category)}</p><h3>${esc(f.name)}</h3><p class="fp-tag">${esc(f.tagline)}</p><p>${esc(f.desc)}</p>
         ${lis(f.highlights, "ticks")}${lis(f.tech, "tags")}
         <div class="plinks">${liveBtn(f)}<button class="btn btn-ghost btn-sm" type="button" data-open="${f.key}" aria-label="Explore project: ${esc(f.name)}">Explore Project</button></div></div></article>`).join(""));
-  fill("compare", S.compare.map((x) => `<article class="card reveal"><h3>${esc(x.name)}</h3><dl><dt>Manages</dt><dd>${esc(x.manages)}</dd><dt>Starts from</dt><dd>${esc(x.start)}</dd><dt>Produces</dt><dd>${esc(x.out)}</dd></dl></article>`).join(""));
+
   const dlg = $("#pd"), sec = (t, b) => `<section><h4>${t}</h4>${b}</section>`;
   const openP = (k) => {
     const f = S.featured.find((x) => x.key === k); if (!f || !dlg.showModal) return;
@@ -77,15 +94,21 @@
   $("#pdClose").addEventListener("click", () => dlg.close());
   dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
   dlg.addEventListener("close", () => document.documentElement.classList.remove("lock"));
+
+  // Featured project cards (top ones with client highlight)
   fill("projects-featured", S.projects.filter((p) => p.featured).map(projectCard).join(""));
-  fill("projects-more", S.projects.filter((p) => !p.featured).map(projectCard).join(""));
 
-  // Skills — merged into Services section
-  fill("skills", S.skills.map((g) => `<details class="card spot reveal"><summary><h3>${icon(g.icon)}${esc(g.title)}</h3></summary>${lis(g.items, "pills")}</details>`).join(""));
-  const wide = matchMedia("(min-width:701px)").matches;
-  $$(".stack details").forEach((d, i) => { d.open = wide || i < 2; });
+  // More projects — horizontal scroll strip
+  fill("projects-more", S.projects.filter((p) => !p.featured).map(compactCard).join(""));
 
-  fill("process", S.process.map((s) => `<li class="reveal"><h3>${esc(s.title)}</h3><p>${esc(s.text)}</p></li>`).join(""));
+  // ---------- Tech marquee — all skills flattened ----------
+  const allTech = S.skills.flatMap((g) => g.items);
+  const marqueeHTML = allTech.map((t) => `<span class="marquee-item">${esc(t)}</span>`).join("");
+  fill("marquee", marqueeHTML + marqueeHTML); // duplicate for seamless loop
+
+  // Process steps — inline compact version in About
+  fill("process-inline", S.process.map((s) => `<li class="reveal"><span class="step-num"></span><h3>${esc(s.title)}</h3><p>${esc(s.text)}</p></li>`).join(""));
+
   fill("pricing", S.pricing.items.map((i) => `
     <article class="card pcard spot reveal"><p class="ptag">${esc(i.tag)}</p><h3 class="pname">${esc(i.name)}</h3><p class="pprice${/\d/.test(i.price) ? "" : " q"}">${esc(i.price)}</p><p class="pd">${esc(i.detail)}</p>
       <a class="link" href="#contact" data-service="${esc(i.service)}">${esc(i.cta)}</a></article>`).join(""));
@@ -113,7 +136,6 @@
       if (!show) wrap.scrollIntoView({ behavior: "smooth", block: "start" });
     });
   };
-  collapse("[data-render='projects-more']", 2, "See more projects");
   collapse("[data-render='faq']", 4, "More questions");
   collapse("[data-render='pricing']", 4, "See all pricing");
 
@@ -130,14 +152,12 @@
   if (waOk) {
     const waUrl = `https://wa.me/${C.whatsapp}?text=${encodeURIComponent(C.whatsappMessage)}`;
     $$("[data-wa]").forEach((a) => { a.href = waUrl; });
-    // Floating WhatsApp button
     const waFloat = $("[data-wa-float]");
     if (waFloat) { waFloat.href = waUrl; waFloat.hidden = false; }
   } else {
     $$("[data-wa], [data-wa-row]").forEach((el) => (el.hidden = true));
     const waFloat = $("[data-wa-float]");
     if (waFloat) waFloat.hidden = true;
-    // Also hide mobile sticky WA button
     const msWa = $(".ms-wa");
     if (msWa) msWa.hidden = true;
     console.warn("WhatsApp number in config.js is still a placeholder — WhatsApp buttons are hidden.");
@@ -164,13 +184,42 @@
   }, { passive: true });
 
   // ---------- Staggered scroll reveal ----------
-  $$("[data-render], .stack, .pgrid, .bento").forEach((g) => [...g.children].forEach((el, i) => el.style.setProperty("--i", i % 6)));
+  $$("[data-render], .pgrid").forEach((g) => [...g.children].forEach((el, i) => el.style.setProperty("--i", i % 6)));
   const items = $$(".reveal");
   const done = (el) => el.addEventListener("transitionend", (ev) => { if (ev.propertyName === "opacity") el.classList.remove("reveal", "in"); }, { once: true });
   if ("IntersectionObserver" in window && !reduce) {
     const io = new IntersectionObserver((es) => es.forEach((en) => { if (en.isIntersecting) { en.target.classList.add("in"); done(en.target); io.unobserve(en.target); } }), { threshold: 0.1, rootMargin: "0px 0px -40px 0px" });
     items.forEach((el) => io.observe(el));
   } else items.forEach((el) => el.classList.add("in"));
+
+  // ---------- Animated counters ----------
+  const animateCounters = () => {
+    $$(".stats dd").forEach((dd) => {
+      const text = dd.textContent;
+      const num = parseInt(text.replace(/[^\d]/g, ""), 10);
+      if (isNaN(num) || num < 2) return;
+      const suffix = text.replace(/[\d,]+/, "");
+      const prefix = text.match(/^[^\d]*/)?.[0] || "";
+      let start = 0;
+      const duration = 1200;
+      const startTime = performance.now();
+      const step = (now) => {
+        const progress = Math.min((now - startTime) / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const current = Math.round(eased * num);
+        dd.textContent = prefix + current.toLocaleString() + suffix;
+        if (progress < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    });
+  };
+  if ("IntersectionObserver" in window && !reduce) {
+    const statsEl = $(".stats");
+    if (statsEl) {
+      const cio = new IntersectionObserver((es) => { if (es[0].isIntersecting) { animateCounters(); cio.disconnect(); } }, { threshold: 0.3 });
+      cio.observe(statsEl);
+    }
+  }
 
   // ---------- Custom cursor (desktop / fine pointers only) ----------
   if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
@@ -209,7 +258,6 @@
     message: (v) => v.trim().length < 10 && "Please describe your project (at least 10 characters).",
   };
 
-  // Form progress indicator
   const updateProgress = () => {
     const fields = ["name", "email", "service", "message"];
     const filled = fields.filter((k) => {
