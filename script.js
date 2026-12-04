@@ -115,6 +115,8 @@
   fill("pricing-note", esc(S.pricing.note));
   fill("faq", S.faq.map((f) => `<details class="faq reveal"><summary>${esc(f[0])}</summary><p>${esc(f[1])}</p></details>`).join(""));
   fill("footer-services", S.services.map((s) => `<li><a href="#services">${esc(s.title)}</a></li>`).join(""));
+  // Service discovery chips: each opens the enquiry form with the project type preselected.
+  fill("capabilities", (S.capabilities || []).map((c) => `<li><a href="#contact" data-service="${esc(c.service)}">${esc(c.label)}</a></li>`).join(""));
 
   // ---------- Collapsible "See more" sections ----------
   const collapse = (containerSel, limit, label) => {
@@ -251,15 +253,23 @@
   // ---------- Enquiry form ----------
   const form = $("#enquiryForm"), status = $("#formStatus"), submit = $("#submitBtn");
   const progressBars = $$(".form-progress span");
+  // Email OR WhatsApp/phone is enough to reply, so visitors can send a short enquiry.
+  const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  const phoneOk = (v) => { const d = v.replace(/\D/g, ""); return d.length >= 10 && d.length <= 15; };
   const rules = {
     name: (v) => v.trim().length < 2 && "Please enter your name.",
-    email: (v) => !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) && "Please enter a valid email address.",
-    service: (v) => !v && "Please choose a service.",
+    email: (v) => {
+      const e = v.trim(), ph = form.elements.phone.value.trim();
+      if (e && !EMAIL.test(e)) return "Please enter a valid email address.";
+      if (!e && !phoneOk(ph)) return "Please add an email or a WhatsApp number.";
+      return false;
+    },
+    phone: (v) => v.trim() && !phoneOk(v) && "Please enter a valid phone number with country code.",
     message: (v) => v.trim().length < 10 && "Please describe your project (at least 10 characters).",
   };
 
   const updateProgress = () => {
-    const fields = ["name", "email", "service", "message"];
+    const fields = ["name", "email", "message"];
     const filled = fields.filter((k) => {
       const v = form.elements[k]?.value;
       return v && !rules[k](v);
@@ -290,10 +300,24 @@
       const m = rules[k](f.value);
       $(`#e-${k}`).textContent = m || "";
       f.setAttribute("aria-invalid", m ? "true" : "false");
+      if (k === "phone" && form.elements.email.getAttribute("aria-invalid") === "true") { const em = rules.email(form.elements.email.value); $("#e-email").textContent = em || ""; form.elements.email.setAttribute("aria-invalid", em ? "true" : "false"); }
       updateProgress();
     });
     f.addEventListener("input", () => updateProgress());
   });
+
+  // ---------- Contextual enquiry: /?project=<slug>&service=<name>#contact ----------
+  const qs = new URLSearchParams(location.search);
+  const ctxProject = (S.projectContext || {})[qs.get("project")];
+  const ctxService = qs.get("service");
+  if (ctxService && [...form.elements.service.options].some((o) => o.value === ctxService)) form.elements.service.value = ctxService;
+  if (ctxProject) {
+    form.elements.source.value = `Case study: ${ctxProject}`;
+    const note = $("#formContext");
+    note.textContent = `You came from our ${ctxProject} case study. Tell us about your business and what you'd like built.`;
+    note.hidden = false;
+    form.elements.message.placeholder = `For example: "I run a parts shop and want a catalogue like ${ctxProject}, with WhatsApp enquiries."`;
+  }
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     const bad = validate();
@@ -308,7 +332,8 @@
     submit.disabled = false; submit.classList.remove("sending"); submit.textContent = label;
     if (viaForms || viaTelegram) {
       say("Thank you — your enquiry has been sent. We'll get back to you soon.", "ok");
-      form.reset(); updateProgress(); $$("[aria-invalid]", form).forEach((el) => el.setAttribute("aria-invalid", "false"));
+      const keepSource = form.elements.source.value;
+      form.reset(); form.elements.source.value = keepSource; updateProgress(); $$("[aria-invalid]", form).forEach((el) => el.setAttribute("aria-invalid", "false"));
     } else {
       say(`We couldn't send your enquiry. Please try again, or email us at ${C.email}.`, "bad");
     }

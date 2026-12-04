@@ -9,7 +9,7 @@ The website presents our services, projects, technical skills, pricing, and cont
 ## 🌐 Website
 
 **Brand:** Sam Tech Builds  
-**Website:** [Add your live website URL]
+**Website:** https://samtechbuilds.netlify.app
 
 ## ✨ Features
 
@@ -59,6 +59,31 @@ A business workflow application designed to organize and simplify business opera
 A private, mobile-first team coordination application designed to support internal team communication and operational workflows.
 
 **Technologies:** Progressive Web App, React, TypeScript, Supabase
+
+## 🗂️ Project showcase system (case studies)
+
+Client work is shown through a reusable, data-driven showcase.
+
+| File | Purpose |
+|---|---|
+| `projects/registry.js` | **Single source of truth** for every showcased project (Project 001 = S. Ameer Ali). |
+| `projects/showcase-render.js` | Reusable components (pure functions): `FeaturedProject`, `ProjectHero`, `DeviceShowcase`, `DeviceModeSelector`, `BrowserFrame`, `LaptopMockup`, `TabletMockup`, `SmartphoneMockup`, `ProjectOverview`, `FeatureGrid`, `ScreenshotGallery`, `ScreenshotLightbox`, `TechnologyStack`, `ProjectTimeline`, `ProjectCTA`, `RelatedProjects`. |
+| `projects/showcase.js` | Interactions: device tabs (arrow keys), lightbox (Esc / ← → / swipe), scroll reveal, section highlighting. |
+| `projects/showcase.css` | Showcase styles, built on the tokens in `style.css`. |
+| `scripts/build-projects.mjs` | Generates `projects/<slug>/index.html`, the homepage "Signature project" block and sitemap entries. |
+| `assets/projects/<slug>/` | Real, optimised WebP screenshots (plus `-sm` thumbnails and a 1200×630 social image). |
+
+**Add a new project**
+
+1. Get the client's permission to show the work.
+2. Capture real screenshots of the live site (desktop ≈1440×900, tablet 820×1180, mobile 390×844). Save them as WebP in `assets/projects/<slug>/`, with `-sm.webp` versions (720px wide) for desktop and tablet screens.
+3. Add an entry to `projects/registry.js`. Set `status` to `Delivered`, `In Development` or `Concept / Demo`. Leave out anything you can't verify. Never add prices, credentials or customer data.
+4. Run `node scripts/build-projects.mjs` (Node 18+, no dependencies).
+5. Check `/projects/<slug>/` locally (for example `python3 -m http.server`), then commit and push.
+
+Don't edit the generated `projects/<slug>/index.html` or the `STB:FEATURED` block in `index.html` by hand. Edit the registry and rebuild.
+
+**Contextual enquiries.** Case-study CTAs link to `/?project=<slug>&service=<type>#contact`. The homepage form then shows the context note, preselects the project type and sends `source` with the enquiry (Netlify Forms + Telegram). Add the slug to `projectContext` in `config.js`.
 
 ## 💻 Technology Stack
 

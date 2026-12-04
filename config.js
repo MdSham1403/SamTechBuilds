@@ -25,6 +25,21 @@ window.SITE = {
       blurb: "Custom tools that replace repetitive manual work and keep your operations in one place.",
       items: ["Business management applications", "Workflow automation", "Enquiry and customer management", "Custom admin dashboards", "API integrations and AI features", "Automated notifications"] }
   ],
+  // "What can we build for you?" chips under Projects. `service` must match an option in the enquiry form.
+  capabilities: [
+    { label: "Business websites", service: "Web Development" },
+    { label: "Web applications", service: "Web Application" },
+    { label: "Android applications", service: "Android Application" },
+    { label: "Business dashboards", service: "Dashboards & Data Analytics" },
+    { label: "MIS and reporting systems", service: "Dashboards & Data Analytics" },
+    { label: "Automation", service: "Business Automation & Custom Software" },
+    { label: "API integrations", service: "API Integration" },
+    { label: "AI-powered tools", service: "AI-powered Tool" },
+    { label: "Custom software", service: "Business Automation & Custom Software" }
+  ],
+  // Case-study slug → name shown when a visitor arrives from a case study (/?project=<slug>#contact).
+  projectContext: { "ameer-ali": "S. Ameer Ali" },
+
   additional: ["Logo and branding design", "Social media creatives", "Digital posters", "Google Business Profile setup", "Basic SEO", "Website maintenance and technical support", "AI chatbot integration", "Telegram bot integration", "Digital invitations and personalized photo frames"],
 
   // Featured software products (live demos). Feature lists are the intended scope: delete anything the app does not actually do.
@@ -63,13 +78,10 @@ window.SITE = {
     { name: "OpsPulse MIS", manages: "Analyses existing operational records into management insights.", start: "CSV or Excel files you already have.", out: "KPI dashboards, SLA analytics and exports." }
   ],
 
+  // Client case studies (S. Ameer Ali, Project 001) live in projects/registry.js and are
+  // shown in the "Signature project" block above this list. Do not duplicate them here.
   // Status is part of "kind". Only live demo links that exist are listed. Confirm statuses before launch.
   projects: [
-    { featured: true, client: true, name: "S Ameer Ali Bullet Spare Parts", kind: "Client project · Live", preview: "dash",
-      tags: ["Next.js", "React", "TypeScript", "Supabase", "ImageKit"],
-      desc: "Full-featured e-commerce catalogue and inventory management website for a Royal Enfield spare parts shop in Chennai, with real-time stock tracking, parts search, and admin dashboard.",
-      stats: [["500+", "Parts listed"], ["Live", "Production site"], ["Chennai", "Local business"]],
-      links: [{ type: "live", label: "Visit Website", url: "https://ameeralibulletspares.in/" }] },
     { featured: true, name: "UAM InsightX", kind: "Personal project · Prototype", preview: "dash",
       tags: ["Flask", "React"],
       desc: "Excel reporting and analytics dashboard that handles UAM operational reporting and visual insights.",

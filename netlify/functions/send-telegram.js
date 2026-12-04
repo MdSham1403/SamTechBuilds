@@ -4,7 +4,7 @@
 // Uses only Node's built-in https module, so it works on every Node runtime (no fetch / no dependencies).
 const https = require("https");
 
-const MAX = { name: 100, email: 150, business: 150, service: 60, budget: 60, message: 2000 };
+const MAX = { name: 100, email: 150, phone: 30, business: 150, service: 60, budget: 60, source: 120, message: 2000 };
 const json = (statusCode, obj) => ({
   statusCode,
   headers: { "Content-Type": "application/json" },
@@ -69,18 +69,22 @@ exports.handler = async (event) => {
       return v.replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, "").trim().slice(0, MAX[k]);
     };
     const f = {
-      name: clean("name"), email: clean("email"), business: clean("business"),
-      service: clean("service"), budget: clean("budget"), message: clean("message", true),
+      name: clean("name"), email: clean("email"), phone: clean("phone"), business: clean("business"),
+      service: clean("service"), budget: clean("budget"), source: clean("source"), message: clean("message", true),
     };
-    if (f.name.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.email) || f.message.length < 10) {
+    // An email OR a phone/WhatsApp number is enough to reply.
+    const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.email);
+    const digits = f.phone.replace(/\D/g, "");
+    const phoneOk = digits.length >= 10 && digits.length <= 15;
+    if (f.name.length < 2 || (f.email && !emailOk) || (!emailOk && !phoneOk) || f.message.length < 10) {
       return json(400, { ok: false, error: "Please check the form fields" });
     }
 
     const text = [
       "🚀 New project enquiry — Sam Tech Builds", "",
-      `👤 Name: ${f.name}`, `📧   Email: ${f.email}`,
+      `👤 Name: ${f.name}`, `📧   Email: ${f.email || "—"}`, `📱 WhatsApp/phone: ${f.phone || "—"}`,
       `💼 Business: ${f.business || "—"}`, `💻 Service: ${f.service || "—"}`,
-      `💰 Budget: ${f.budget || "—"}`, "", "📂Message:", f.message,
+      `💰 Budget: ${f.budget || "—"}`, `🔗 Source: ${f.source || "Website"}`, "", "📂Message:", f.message,
     ].join("\n");
 
     const r = await sendTelegram(token, chatId, text);
