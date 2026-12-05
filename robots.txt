@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /offline.html
 
-Sitemap: https://samtechbuilds.netlify.app/sitemap.xml
+Sitemap: https://samtechbuilds.com/sitemap.xml

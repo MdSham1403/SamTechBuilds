@@ -20,7 +20,12 @@
     server: '<rect x="3" y="4" width="18" height="6" rx="1.5"/><rect x="3" y="14" width="18" height="6" rx="1.5"/><path d="M7 7h.01M7 17h.01"/>',
     db: '<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
     tool: '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.4 2.4-2.6-.6-.6-2.6z"/>',
+    android: '<rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3M9 6h6"/>',
+    ai: '<path d="M12 3l1.8 4.6L18.5 9l-4.7 1.6L12 15l-1.8-4.4L5.5 9l4.7-1.4z"/><path d="M18 15l.8 2 2 .8-2 .7-.8 2-.8-2-2-.7 2-.8z"/>',
+    pin: '<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
   };
+  // Map older service names (links, bookmarks) to the current form options.
+  const svcName = (v) => (S.serviceAliases && S.serviceAliases[v]) || v;
   const icon = (k) => `<span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[k] || ""}</svg></span>`;
   const PV = {
     dash: '<div class="mw"><div class="mw-top"><i></i><i></i><i></i></div><div class="mw-body"><div class="sk"><b></b><b></b><b></b></div><div class="bars"><b style="--h:40%"></b><b style="--h:70%"></b><b style="--h:52%"></b><b style="--h:88%"></b><b style="--h:62%"></b><b style="--h:80%"></b></div></div></div>',
@@ -60,13 +65,14 @@
       </div></article>`;
   };
 
-  fill("services", S.services.map((s, i) => `
-    <article class="card spot reveal prim-card"><span class="num" aria-hidden="true">0${i + 1}</span>${icon(s.icon)}
-      <h3>${esc(s.title)}</h3><p>${esc(s.blurb)}</p>${lis(s.items, "ticks")}
-      <a class="link" href="#contact" data-service="${esc(s.service)}">Get started</a></article>`).join(""));
+  // Services: each card is ONE link (single action) that opens the form with the service preselected.
+  fill("services", S.services.map((s) => `
+    <li class="reveal"><a class="svc-card" href="#contact" data-service="${esc(s.title)}">
+      ${icon(s.icon)}<span class="svc-txt"><h3>${esc(s.title)}</h3><span class="svc-blurb">${esc(s.blurb)}</span>${s.examples ? `<span class="svc-ex">${esc(s.examples)}</span>` : ""}</span>
+      <span class="svc-go">Discuss this<span class="sr-only"> service</span> <span aria-hidden="true">→</span></span></a></li>`).join(""));
 
-  // Additional services as compact inline pills
-  fill("additional", S.additional.map((t) => `<span class="addl-pill">${esc(t)}</span>`).join(""));
+  // Additional services as compact pills (informational, not links)
+  fill("additional", S.additional.map((t) => `<li class="addl-pill">${esc(t)}</li>`).join(""));
 
   // ---------- Featured products + detail dialog ----------
   const FV = {
@@ -78,7 +84,7 @@
   const liveBtn = (f) => `<a class="btn btn-primary btn-sm" href="${esc(f.url)}" target="_blank" rel="noopener noreferrer" aria-label="Live Demo: ${esc(f.name)} (opens in a new tab)">Live Demo</a>`;
   fill("featured", S.featured.map((f) => `
     <article class="fp reveal" style="--acc:${f.accent}">${pv(f, "Illustrative preview")}
-      <div class="fp-body"><p class="kind">${esc(f.category)}</p><h3>${esc(f.name)}</h3><p class="fp-tag">${esc(f.tagline)}</p><p>${esc(f.desc)}</p>
+      <div class="fp-body"><p class="kind">${esc(f.label || "STB product")}</p><p class="fp-cat">${esc(f.category)}</p><h3>${esc(f.name)}</h3><p class="fp-tag">${esc(f.tagline)}</p><p>${esc(f.desc)}</p>
         ${lis(f.highlights, "ticks")}${lis(f.tech, "tags")}
         <div class="plinks">${liveBtn(f)}<button class="btn btn-ghost btn-sm" type="button" data-open="${f.key}" aria-label="Explore project: ${esc(f.name)}">Explore Project</button></div></div></article>`).join(""));
 
@@ -114,9 +120,7 @@
       <a class="link" href="#contact" data-service="${esc(i.service)}">${esc(i.cta)}</a></article>`).join(""));
   fill("pricing-note", esc(S.pricing.note));
   fill("faq", S.faq.map((f) => `<details class="faq reveal"><summary>${esc(f[0])}</summary><p>${esc(f[1])}</p></details>`).join(""));
-  fill("footer-services", S.services.map((s) => `<li><a href="#services">${esc(s.title)}</a></li>`).join(""));
-  // Service discovery chips: each opens the enquiry form with the project type preselected.
-  fill("capabilities", (S.capabilities || []).map((c) => `<li><a href="#contact" data-service="${esc(c.service)}">${esc(c.label)}</a></li>`).join(""));
+  fill("footer-services", S.services.slice(0, 5).map((s) => `<li><a href="#services">${esc(s.title)}</a></li>`).join("") + `<li><a href="#services">All services</a></li>`);
 
   // ---------- Collapsible "See more" sections ----------
   const collapse = (containerSel, limit, label) => {
@@ -170,12 +174,24 @@
   const header = $("#siteHeader"), btn = $("#menuBtn"), nav = $("#nav");
   const onScroll = () => header.classList.toggle("scrolled", scrollY > 24);
   addEventListener("scroll", onScroll, { passive: true }); onScroll();
-  const setMenu = (open) => { nav.classList.toggle("open", open); btn.setAttribute("aria-expanded", open); btn.setAttribute("aria-label", open ? "Close menu" : "Open menu"); };
-  btn.addEventListener("click", () => setMenu(btn.getAttribute("aria-expanded") !== "true"));
-  $$("a", nav).forEach((a) => a.addEventListener("click", () => setMenu(false)));
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && nav.classList.contains("open")) { setMenu(false); btn.focus(); } });
+  // Mobile menu = modal drawer: background is inert (no focus, no screen reader, no scroll),
+  // Esc / link / resize closes it, and focus returns to the menu button.
+  const drawerMQ = matchMedia("(max-width: 1000px)");
+  const behind = () => $$("main, footer, .mobile-sticky, .wa-float, .skip");
+  const setMenu = (open, returnFocus) => {
+    nav.classList.toggle("open", open);
+    btn.setAttribute("aria-expanded", open); btn.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+    document.documentElement.classList.toggle("menu-open", open);
+    behind().forEach((el) => { el.inert = open; });
+    if (open) { const first = $("ul a", nav); if (first) setTimeout(() => first.focus(), 60); }
+    else if (returnFocus) btn.focus();
+  };
+  btn.addEventListener("click", () => setMenu(btn.getAttribute("aria-expanded") !== "true", true));
+  $$("a", nav).forEach((a) => a.addEventListener("click", () => { if (nav.classList.contains("open")) setMenu(false); }));
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && nav.classList.contains("open")) setMenu(false, true); });
+  drawerMQ.addEventListener("change", (e) => { if (!e.matches && nav.classList.contains("open")) setMenu(false); });
 
-  document.addEventListener("click", (e) => { const a = e.target.closest("a[data-service]"); if (a) $("#service").value = a.dataset.service; });
+  document.addEventListener("click", (e) => { const a = e.target.closest("a[data-service]"); if (a) $("#service").value = svcName(a.dataset.service); });
 
   // ---------- Card spotlight ----------
   document.addEventListener("pointermove", (e) => {
@@ -289,10 +305,43 @@
     return first;
   };
   const say = (text, cls) => { status.textContent = text; status.className = `status ${cls || ""}`; };
+  // Returns the HTTP status (0 = network error / timeout).
   const post = async (url, init) => {
     const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 15000);
-    try { const r = await fetch(url, { ...init, signal: ctl.signal }); return r.ok; }
-    catch { return false; } finally { clearTimeout(timer); }
+    try { const r = await fetch(url, { ...init, signal: ctl.signal }); return r.status; }
+    catch { return 0; } finally { clearTimeout(timer); }
+  };
+  const isOk = (code) => code >= 200 && code < 300;
+  // Production (Vercel): /api/send-telegram. On the old Netlify address the Netlify Function
+  // and Netlify Forms are used instead, so both deployments keep working during the move.
+  const onNetlify = /\.netlify\.app$/.test(location.hostname);
+  const deliver = async (data) => {
+    const json = { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.fromEntries(data)) };
+    if (onNetlify) {
+      const [forms, fn] = await Promise.all([
+        post("/", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams(data).toString() }),
+        post("/.netlify/functions/send-telegram", json),
+      ]);
+      return isOk(forms) || isOk(fn);
+    }
+    return isOk(await post("/api/send-telegram", json));
+  };
+  // If delivery fails, hand the visitor their own message, ready to send by email or WhatsApp.
+  const fallbackText = (data) => {
+    const field = (label, k) => (String(data.get(k) || "").trim() ? `${label}: ${String(data.get(k)).trim()}` : null);
+    const details = [field("Name", "name"), field("Business", "business"), field("Email", "email"), field("WhatsApp/phone", "phone"), field("Service", "service"), field("Budget", "budget")].filter(Boolean);
+    return ["Hello Sam Tech Builds, I'd like to discuss a project.", "", ...details, "", String(data.get("message") || "").trim().slice(0, 1200)].join("\n");
+  };
+  const showFallback = (data) => {
+    const text = fallbackText(data);
+    status.textContent = "";
+    status.className = "status bad";
+    status.append("We couldn't send your enquiry automatically. Your details are still in the form, and you can send them in one tap:");
+    const row = document.createElement("span"); row.className = "fallback-row";
+    const mk = (href, label, ext) => { const a = document.createElement("a"); a.className = "btn btn-ghost btn-sm"; a.href = href; a.textContent = label; if (ext) { a.target = "_blank"; a.rel = "noopener noreferrer"; } return a; };
+    row.append(mk(`mailto:${C.email}?subject=${encodeURIComponent("Project enquiry")}&body=${encodeURIComponent(text)}`, "Email these details"));
+    if (waOk) row.append(mk(`https://wa.me/${C.whatsapp}?text=${encodeURIComponent(text)}`, "Send on WhatsApp", true));
+    status.append(row);
   };
   Object.keys(rules).forEach((k) => {
     const f = form.elements[k];
@@ -310,47 +359,56 @@
   const qs = new URLSearchParams(location.search);
   const ctxProject = (S.projectContext || {})[qs.get("project")];
   const ctxService = qs.get("service");
-  if (ctxService && [...form.elements.service.options].some((o) => o.value === ctxService)) form.elements.service.value = ctxService;
+  const ctxSvc = ctxService && svcName(ctxService);
+  if (ctxSvc && [...form.elements.service.options].some((o) => o.value === ctxSvc)) form.elements.service.value = ctxSvc;
   if (ctxProject) {
     form.elements.source.value = `Case study: ${ctxProject}`;
     const note = $("#formContext");
-    note.textContent = `You came from our ${ctxProject} case study. Tell us about your business and what you'd like built.`;
+    note.textContent = `You came from our ${ctxProject} case study. We've started your message — edit it as you like.`;
     note.hidden = false;
-    form.elements.message.placeholder = `For example: "I run a parts shop and want a catalogue like ${ctxProject}, with WhatsApp enquiries."`;
+    if (!form.elements.message.value.trim()) form.elements.message.value = `Interested in a website similar to the ${ctxProject} project.`;
+    updateProgress();
   }
+  let sending = false; // guards against double taps / repeated submits
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
+    if (sending) return;
     const bad = validate();
     if (bad) { say("Please fix the highlighted fields.", "bad"); bad.focus(); return; }
     if (form.elements["bot-field"].value) { say("Thank you — your enquiry has been sent.", "ok"); form.reset(); updateProgress(); return; }
-    submit.disabled = true; submit.classList.add("sending"); const label = submit.textContent; submit.textContent = "Sending…"; say("Sending your enquiry…");
+    sending = true; submit.disabled = true; submit.setAttribute("aria-busy", "true"); submit.classList.add("sending"); const label = submit.textContent; submit.textContent = "Sending…"; say("Sending your enquiry…");
     const data = new FormData(form);
-    const [viaForms, viaTelegram] = await Promise.all([
-      post("/", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams(data).toString() }),
-      post("/.netlify/functions/send-telegram", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.fromEntries(data)) }),
-    ]);
-    submit.disabled = false; submit.classList.remove("sending"); submit.textContent = label;
-    if (viaForms || viaTelegram) {
+    const delivered = await deliver(data);
+    sending = false; submit.disabled = false; submit.removeAttribute("aria-busy"); submit.classList.remove("sending"); submit.textContent = label;
+    if (delivered) {
       say("Thank you — your enquiry has been sent. We'll get back to you soon.", "ok");
       const keepSource = form.elements.source.value;
       form.reset(); form.elements.source.value = keepSource; updateProgress(); $$("[aria-invalid]", form).forEach((el) => el.setAttribute("aria-invalid", "false"));
     } else {
-      say(`We couldn't send your enquiry. Please try again, or email us at ${C.email}.`, "bad");
+      // Never lose an enquiry: the form keeps every value, and prefilled email/WhatsApp fallbacks are offered.
+      showFallback(data);
     }
   });
 
-  // ---------- Mobile sticky bar — show/hide on scroll ----------
-  const mobileSticky = $("#mobileSticky");
-  if (mobileSticky) {
-    let lastY = 0, ticking = false;
-    const checkSticky = () => {
-      const footer = $(".footer");
-      const footerTop = footer ? footer.getBoundingClientRect().top : Infinity;
-      const inFooter = footerTop < window.innerHeight;
-      mobileSticky.style.transform = inFooter ? "translateY(100%)" : "";
-      lastY = scrollY;
-      ticking = false;
+  // ---------- Mobile quick-contact bar ----------
+  // Shows after the hero's own buttons scroll away; steps aside while the contact form,
+  // the footer or the on-screen keyboard is in view, and while the menu or a dialog is open.
+  const bar = $("#mobileSticky");
+  if (bar && "IntersectionObserver" in window) {
+    const seen = new Set();
+    const update = () => {
+      const typing = document.documentElement.classList.contains("typing");
+      bar.classList.toggle("ms-show", seen.size === 0 && !typing); // nothing it would duplicate or cover is on screen
     };
-    addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(checkSticky); } }, { passive: true });
+    const watch = { hero: $(".hero .actions"), contact: $("#enquiryForm"), footer: $(".footer") };
+    const io = new IntersectionObserver((es) => { es.forEach((en) => { const k = en.target.dataset.msKey; en.isIntersecting ? seen.add(k) : seen.delete(k); }); update(); }, { threshold: 0 });
+    Object.entries(watch).forEach(([k, el]) => { if (el) { el.dataset.msKey = k; io.observe(el); } });
+    document.addEventListener("focusin", (e) => { if (e.target.matches("input, textarea, select")) { document.documentElement.classList.add("typing"); update(); } });
+    document.addEventListener("focusout", () => { setTimeout(() => { if (!document.activeElement || !document.activeElement.matches("input, textarea, select")) { document.documentElement.classList.remove("typing"); update(); } }, 50); });
+  }
+
+  // ---------- Offline fallback (PWA). Only on secure origins; never caches enquiries. ----------
+  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+    addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
   }
 })();

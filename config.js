@@ -13,38 +13,43 @@ window.SITE = {
     location: "Chennai, Tamil Nadu, India"
   },
 
-  // Three primary specialisations.
+  // Services. Each `title` is also an option in the enquiry form's "Service required"
+  // list (rendered from here), and every "Discuss this" link preselects it.
+  // Only list work STB actually delivers.
   services: [
-    { icon: "web", title: "Web Development", service: "Web Development",
-      blurb: "Fast, responsive websites that present your business clearly and turn visitors into enquiries.",
-      items: ["Business websites", "Landing pages", "Portfolio websites", "Responsive development", "Website redesign", "Contact and enquiry integrations"] },
-    { icon: "chart", title: "Dashboards & Data Analytics", service: "Dashboards & Data Analytics",
-      blurb: "Turn scattered spreadsheets into clear dashboards and reports you can act on.",
-      items: ["Excel dashboards", "MIS reporting", "Sales and inventory tracking", "Data visualization", "Automated reporting", "Custom reporting applications"] },
-    { icon: "auto", title: "Business Automation & Custom Software", service: "Business Automation & Custom Software",
-      blurb: "Custom tools that replace repetitive manual work and keep your operations in one place.",
-      items: ["Business management applications", "Workflow automation", "Enquiry and customer management", "Custom admin dashboards", "API integrations and AI features", "Automated notifications"] }
+    { icon: "web", title: "Websites & Web Applications", examples: "Business websites · Landing pages · Catalogues · Web apps",
+      blurb: "Fast, responsive websites and web apps that present your business clearly and turn visitors into enquiries." },
+    { icon: "android", title: "Android Applications", examples: "Utility apps · Business apps · Installable APKs",
+      blurb: "Native-packaged Android apps built with modern web technology, for your team or your customers." },
+    { icon: "chart", title: "Business Dashboards & MIS", examples: "Excel dashboards · MIS reports · Sales and inventory tracking",
+      blurb: "Turn scattered spreadsheets into clear dashboards and reports you can act on." },
+    { icon: "auto", title: "Business Process Automation", examples: "Automated reports · Notifications · Workflow tools",
+      blurb: "Replace repetitive manual steps, like weekly reports or follow-up reminders, with reliable automation." },
+    { icon: "api", title: "API Integrations", examples: "Payments · WhatsApp and Telegram · Third-party services",
+      blurb: "Connect your website, app and tools so data moves between them without copy-and-paste." },
+    { icon: "ai", title: "AI-Powered Solutions", examples: "AI chatbots · LLM features · Smart assistants",
+      blurb: "Practical AI features, such as chatbots and assistants, added where they genuinely save time." },
+    { icon: "code", title: "Custom Software Development", examples: "Admin panels · Enquiry and customer management · Business tools",
+      blurb: "Software shaped around how your business already works, scoped together before we build." },
+    { icon: "pin", title: "Local SEO & Digital Business Setup", examples: "Google Business Profile · Basic SEO · Domain and email setup",
+      blurb: "Help local customers find you: a Google Business Profile, search basics and your online essentials set up properly." }
   ],
-  // "What can we build for you?" chips under Projects. `service` must match an option in the enquiry form.
-  capabilities: [
-    { label: "Business websites", service: "Web Development" },
-    { label: "Web applications", service: "Web Application" },
-    { label: "Android applications", service: "Android Application" },
-    { label: "Business dashboards", service: "Dashboards & Data Analytics" },
-    { label: "MIS and reporting systems", service: "Dashboards & Data Analytics" },
-    { label: "Automation", service: "Business Automation & Custom Software" },
-    { label: "API integrations", service: "API Integration" },
-    { label: "AI-powered tools", service: "AI-powered Tool" },
-    { label: "Custom software", service: "Business Automation & Custom Software" }
-  ],
+  // Old form values → current service titles (keeps older links and bookmarks working).
+  serviceAliases: {
+    "Web Development": "Websites & Web Applications", "Web Application": "Websites & Web Applications",
+    "Android Application": "Android Applications", "Dashboards & Data Analytics": "Business Dashboards & MIS",
+    "Business Automation & Custom Software": "Custom Software Development", "API Integration": "API Integrations",
+    "AI-powered Tool": "AI-Powered Solutions"
+  },
   // Case-study slug → name shown when a visitor arrives from a case study (/?project=<slug>#contact).
   projectContext: { "ameer-ali": "S. Ameer Ali" },
 
+  // Smaller add-on services, shown as "Also available" under the main services.
   additional: ["Logo and branding design", "Social media creatives", "Digital posters", "Google Business Profile setup", "Basic SEO", "Website maintenance and technical support", "AI chatbot integration", "Telegram bot integration", "Digital invitations and personalized photo frames"],
 
   // Featured software products (live demos). Feature lists are the intended scope: delete anything the app does not actually do.
   featured: [
-    { key: "cf", accent: "#8b5cf6", name: "CentreFlow", category: "Education Management System",
+    { key: "cf", label: "STB product · Live demo", accent: "#8b5cf6", name: "CentreFlow", category: "Education Management System",
       tagline: "Everything an education centre needs to manage its daily operations.",
       url: "https://centreflow.netlify.app/",
       desc: "A student and education centre management application that brings enquiries, admissions, student records, fees, attendance and reporting together.",
@@ -53,7 +58,7 @@ window.SITE = {
       highlights: ["Operational dashboard and KPIs", "Enquiry and follow-up tracking", "Enquiry-to-admission conversion", "Fee collection with partial payments", "Printable fee receipts", "Batch-wise attendance"],
       features: ["Operational dashboard and KPIs", "Student enquiry management", "Follow-up tracking", "Enquiry-to-admission conversion", "Student profiles and activity history", "Fee collection and partial payments", "Outstanding balance tracking", "Printable fee receipts", "Batch-wise attendance management", "Reports and CSV exports"],
       tech: ["React", "Vite", "TypeScript", "localStorage"] },
-    { key: "sp", accent: "#38d9c8", name: "StockPilot", category: "Inventory & Sales Management",
+    { key: "sp", label: "STB product · Live demo", accent: "#38d9c8", name: "StockPilot", category: "Inventory & Sales Management",
       tagline: "Smarter inventory control. Simpler sales management.",
       url: "https://salesstockpilot.netlify.app/",
       desc: "A business inventory and sales application for managing products, suppliers, customers, stock movements, invoices and sales performance.",
@@ -62,7 +67,7 @@ window.SITE = {
       highlights: ["Business dashboard and KPIs", "Product and SKU management", "Stock-in, stock-out and adjustments", "Low-stock alerts", "Multi-item sales invoices", "Sales, inventory and profit reports"],
       features: ["Business dashboard and KPIs", "Product and SKU management", "Stock-in, stock-out and adjustments", "Inventory movement history", "Low-stock alerts", "Supplier management", "Customer management", "Multi-item sales invoices", "Payment tracking", "Invoice printing", "Sales, inventory and profit reports"],
       tech: ["React", "Vite", "TypeScript", "localStorage"] },
-    { key: "op", accent: "#7fb7ff", name: "OpsPulse MIS", category: "Operations Analytics & MIS Reporting",
+    { key: "op", label: "STB product · Live demo", accent: "#7fb7ff", name: "OpsPulse MIS", category: "Operations Analytics & MIS Reporting",
       tagline: "Transform operational data into actionable business insights.",
       url: "https://opspulsemis.netlify.app/",
       desc: "An operations analytics and MIS reporting application that imports existing records, validates the data, analyses performance and generates reports.",
@@ -138,13 +143,13 @@ window.SITE = {
   pricing: {
     note: "Prices shown are starting estimates and may vary depending on project scope, features, integrations and custom requirements. A final quotation will be shared after understanding your needs. Domain, hosting, paid APIs, third-party subscriptions and additional services may incur separate charges where applicable.",
     items: [
-      { name: "Landing Page", tag: "Web", service: "Web Development", price: "From ₹4,499", detail: "One responsive page with an enquiry form. One revision round.", cta: "Get this started" },
-      { name: "Portfolio Website", tag: "Web", service: "Web Development", price: "From ₹5,499", detail: "Up to five responsive pages. Two revision rounds.", cta: "Get this started" },
-      { name: "Business Website", tag: "Web", service: "Web Development", price: "From ₹8,999", detail: "Up to eight pages, enquiry integration and basic SEO setup. Two revision rounds.", cta: "Get this started" },
-      { name: "Excel Dashboard / MIS", tag: "Analytics", service: "Dashboards & Data Analytics", price: "From ₹2,999", detail: "Cleaned data, summary dashboard, charts and filters built on your Excel data.", cta: "Get this started" },
-      { name: "Custom Business Dashboard", tag: "Analytics", service: "Dashboards & Data Analytics", price: "From ₹5,999", detail: "A web-based dashboard built around your data, reports and KPIs.", cta: "Get this started" },
-      { name: "Workflow Automation", tag: "Automation", service: "Business Automation & Custom Software", price: "From ₹4,999", detail: "Automates a repetitive manual process, such as reports or notifications, scoped around your workflow.", cta: "Get this started" },
-      { name: "Custom Web Application", tag: "Software", service: "Business Automation & Custom Software", price: "Custom Quote", detail: "Scoped after a requirements discussion.", cta: "Request a quote" }
+      { name: "Landing Page", tag: "Web", service: "Websites & Web Applications", price: "From ₹4,499", detail: "One responsive page with an enquiry form. One revision round.", cta: "Get this started" },
+      { name: "Portfolio Website", tag: "Web", service: "Websites & Web Applications", price: "From ₹5,499", detail: "Up to five responsive pages. Two revision rounds.", cta: "Get this started" },
+      { name: "Business Website", tag: "Web", service: "Websites & Web Applications", price: "From ₹8,999", detail: "Up to eight pages, enquiry integration and basic SEO setup. Two revision rounds.", cta: "Get this started" },
+      { name: "Excel Dashboard / MIS", tag: "Analytics", service: "Business Dashboards & MIS", price: "From ₹2,999", detail: "Cleaned data, summary dashboard, charts and filters built on your Excel data.", cta: "Get this started" },
+      { name: "Custom Business Dashboard", tag: "Analytics", service: "Business Dashboards & MIS", price: "From ₹5,999", detail: "A web-based dashboard built around your data, reports and KPIs.", cta: "Get this started" },
+      { name: "Workflow Automation", tag: "Automation", service: "Business Process Automation", price: "From ₹4,999", detail: "Automates a repetitive manual process, such as reports or notifications, scoped around your workflow.", cta: "Get this started" },
+      { name: "Custom Web Application", tag: "Software", service: "Custom Software Development", price: "Custom Quote", detail: "Scoped after a requirements discussion.", cta: "Request a quote" }
     ]
   },
 

@@ -17,7 +17,7 @@
   const A = "/assets/projects/ameer-ali/";
   const shot = (file, alt, w, h, frame) => ({ src: A + file + ".webp", small: frame === "phone" ? null : A + file + "-sm.webp", alt, w, h, frame });
   const D = (f, alt) => shot(f, alt, 1391, 868, "browser");
-  const M = (f, alt) => shot(f, alt, 390, 844, "phone");
+  const M = (f, alt, caption) => Object.assign(shot(f, alt, 390, 844, "phone"), caption ? { caption } : {});
   const T = (f, alt) => shot(f, alt, 820, 1180, "tablet");
 
   const projects = [
@@ -60,8 +60,17 @@
         mobile: [
           M("homepage-mobile", "S. Ameer Ali homepage on a phone with Shop by Model and WhatsApp buttons"),
           M("product-enquiry-mobile", "Part detail on a phone showing availability, compatible motorcycle and WhatsApp enquiry")
+        ],
+        // Swipeable mobile tour on the homepage (phones only). Real captures, in journey order.
+        tour: [
+          M("homepage-mobile", "S. Ameer Ali homepage on a phone", "Homepage"),
+          M("models-mobile", "Choose your motorcycle: model grid on a phone", "Choose a motorcycle"),
+          M("catalogue-cards-mobile", "Parts catalogue cards with prices and availability on a phone", "Parts catalogue"),
+          M("product-enquiry-mobile", "Part detail with availability and WhatsApp enquiry on a phone", "Check availability"),
+          M("cart-mobile", "Cart that sends the order to the shop on WhatsApp, on a phone", "WhatsApp order")
         ]
       },
+      ctaService: "Websites & Web Applications",
 
       overview: {
         intro: [

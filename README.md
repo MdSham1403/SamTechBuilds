@@ -179,26 +179,32 @@ cd <YOUR-PROJECT-FOLDER>
 
 ## 🚀 Deployment
 
-The website is hosted using Netlify.
+Production target: **Vercel** (static files + `api/send-telegram.js`), domain **https://samtechbuilds.com**.
+No build command; `vercel.json` holds redirects and headers, and `.vercelignore` keeps Netlify-only files out.
+Full steps, the BigRock DNS records and the launch checklist are in **[DEPLOYMENT.md](DEPLOYMENT.md)**.
 
-To deploy updates:
+The repo still deploys on Netlify too (`netlify.toml`, `netlify/functions/`). On a `*.netlify.app` address the form uses the Netlify Function and Netlify Forms automatically.
 
-1. Push your latest changes to the connected GitHub repository.
-2. Netlify will automatically build and deploy the updated website if continuous deployment is configured.
-3. Verify the live website after deployment.
+## 📱 Mobile-first UX layer
+
+- `ux.css` holds the site-wide mobile rules: documented breakpoints (320 / 375 / 431 / 601 / 1025), 44px minimum tap targets, a 12px minimum label size, self-hosted fonts, the accessible menu drawer and the quick-contact bar.
+- The menu drawer is a modal on small screens: the background is inert, scrolling is locked, and Esc, a link or resizing closes it, with focus returned to the menu button.
+- The quick-contact bar (phones) appears once the hero buttons scroll away and steps aside for the contact form, the footer, the keyboard, the menu and dialogs.
+- The featured project uses an accessible swipe carousel on phones (`ScreenCarousel` in `projects/showcase-render.js`).
+- PWA: `manifest.webmanifest`, `sw.js` (offline page only; it never caches pages, forms or functions) and `offline.html`.
 
 ## 🔐 Configuration
 
 Some website functionality requires configuration.
 
-For the contact and notification integration, configure the required environment variables in Netlify:
+For the contact and notification integration, configure these environment variables in Vercel (Project → Settings → Environment Variables), or in Netlify if you deploy there:
 
 ```env
 TELEGRAM_BOT_TOKEN=your_bot_token
 TELEGRAM_CHAT_ID=your_chat_id
 ```
 
-**Security:** Never commit bot tokens, API keys, passwords, or other secrets to GitHub. Store them securely in Netlify environment variables.
+**Security:** Never commit bot tokens, API keys, passwords, or other secrets to GitHub. Store them securely in your host's environment variables.
 
 Update project URLs, contact details, and other website settings in the appropriate configuration file before deployment.
 

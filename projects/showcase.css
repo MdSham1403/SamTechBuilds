@@ -102,7 +102,7 @@
 .cs-paper :focus-visible{outline-color:#6d3fe0}
 
 /* Hero */
-.cs-hero{padding:calc(var(--nav-h) + clamp(4rem,9vw,6.5rem)) 0 clamp(3rem,6vw,5rem);overflow:hidden}
+.cs-hero{padding:clamp(2.5rem,6vw,4.5rem) 0 clamp(3rem,6vw,5rem);overflow:hidden}
 .cs-hero-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(2rem,5vw,4.5rem);align-items:center}
 .cs-hero h1{font-size:clamp(2.3rem,4.8vw,4rem);line-height:1.04}
 .cs-hero .lead{margin-bottom:var(--s2)}
@@ -123,9 +123,13 @@
 .cs-hero-phone .dev-notch{top:12px;height:14px}
 
 /* Sticky sub navigation */
-.subnav{position:sticky;top:calc(var(--nav-h) + 20px);z-index:40;margin-top:-1px}
-.subnav .container{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.4rem .4rem .4rem .9rem;border-radius:999px;border:1px solid rgba(37,48,71,.9);background:rgba(10,14,25,.82);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 14px 30px -20px #000}
-.subnav ul{display:flex;gap:.15rem;overflow-x:auto;scrollbar-width:none;min-width:0}
+.subnav{position:sticky;top:12px;z-index:50;margin-top:12px}
+.subnav-home{display:inline-flex;align-items:center;gap:.5rem;flex-shrink:0;min-height:44px;padding:0 .9rem 0 .2rem;margin-right:.2rem;border-right:1px solid var(--line);color:var(--text);text-decoration:none;font:700 .95rem var(--font-head);letter-spacing:-.01em}
+.subnav-home img{width:34px;height:34px;border-radius:50%}
+.subnav-home:hover .subnav-brand{color:var(--teal)}
+.subnav-home:focus-visible{outline:2px solid var(--teal);outline-offset:2px;border-radius:999px}
+.subnav .container{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.4rem .4rem .4rem .5rem;border-radius:999px;border:1px solid rgba(37,48,71,.9);background:rgba(10,14,25,.82);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 14px 30px -20px #000}
+.subnav ul{display:flex;gap:.15rem;overflow-x:auto;scrollbar-width:none;min-width:0;flex:1}
 .subnav ul::-webkit-scrollbar{display:none}
 .subnav a:not(.btn){display:block;white-space:nowrap;padding:.45rem .75rem;border-radius:999px;color:var(--muted);text-decoration:none;font-size:.86rem;transition:color var(--t),background var(--t)}
 .subnav a:not(.btn):hover{color:var(--text)}
@@ -317,7 +321,6 @@
   .fg,.sg-browser,.adm-list,.tech-list{grid-template-columns:1fr}
   .sg-phone{grid-template-columns:repeat(2,minmax(0,1fr))}
   .cs-facts div{grid-template-columns:1fr;gap:.2rem}
-  .subnav{top:calc(var(--nav-h) + 18px)}
   .subnav .btn{display:none}
   .subnav .container{padding:.3rem}
   .dms-btn{padding:.55rem .85rem;font-size:.85rem}

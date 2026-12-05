@@ -1,6 +1,9 @@
+# Netlify config (kept so samtechbuilds.netlify.app keeps working). Production target is Vercel: see vercel.json and DEPLOYMENT.md.
 [build]
   publish = "."
   functions = "netlify/functions"
+  # No build command: the site is static. Project pages are pre-generated
+  # locally with `node scripts/build-projects.mjs` and committed.
 
 [build.environment]
   NODE_VERSION = "20"
@@ -8,9 +11,54 @@
 [functions]
   node_bundler = "esbuild"
 
+# ---------- Canonical domain ----------
+# https://samtechbuilds.com is canonical. Netlify also redirects www → apex automatically
+# once both domains are added and the apex is set as primary; this rule makes it explicit.
+# samtechbuilds.netlify.app is intentionally NOT redirected so it stays usable for testing
+# (every page's <link rel="canonical"> points search engines to samtechbuilds.com).
+[[redirects]]
+  from = "https://www.samtechbuilds.com/*"
+  to = "https://samtechbuilds.com/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.samtechbuilds.com/*"
+  to = "https://samtechbuilds.com/:splat"
+  status = 301
+  force = true
+
+# ---------- Headers ----------
 [[headers]]
   for = "/*"
   [headers.values]
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
     X-Frame-Options = "DENY"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+
+# Fonts never change for a given file name.
+[[headers]]
+  for = "/assets/fonts/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+    Access-Control-Allow-Origin = "*"
+
+# Screenshots and icons: cache for a week, revalidate after.
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800, stale-while-revalidate=86400"
+
+# The service worker must always be re-checked so updates roll out.
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+    Service-Worker-Allowed = "/"
+
+[[headers]]
+  for = "/manifest.webmanifest"
+  [headers.values]
+    Content-Type = "application/manifest+json"
+    Cache-Control = "public, max-age=3600"

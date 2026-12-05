@@ -1,0 +1,22 @@
+{
+  "name": "Sam Tech Builds",
+  "short_name": "STB",
+  "description": "Websites, applications, business dashboards and automation designed around real business needs.",
+  "id": "/",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#080b14",
+  "theme_color": "#080b14",
+  "lang": "en",
+  "categories": ["business", "productivity"],
+  "icons": [
+    { "src": "/favicon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/assets/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Start your project", "url": "/#contact", "icons": [{ "src": "/favicon-192.png", "sizes": "192x192" }] },
+    { "name": "Case study: S. Ameer Ali", "url": "/projects/ameer-ali/", "icons": [{ "src": "/favicon-192.png", "sizes": "192x192" }] }
+  ]
+}

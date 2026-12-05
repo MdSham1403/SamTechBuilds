@@ -54,6 +54,25 @@
   }
   const frameFor = (s, o) => (s.frame === "phone" ? SmartphoneMockup(s, o) : s.frame === "tablet" ? TabletMockup(s, o) : BrowserFrame(s, o));
 
+  /* ---------- Swipeable screen carousel (phones) ----------
+     Native CSS scroll-snap for swipe; previous/next buttons and a text status
+     ("2 / 5 · Catalogue") instead of tiny dots; arrow keys when focused.
+     Every slide still opens the full-size viewer. Enhanced by showcase.js. */
+  function ScreenCarousel(shots, o) {
+    o = o || {};
+    const n = shots.length;
+    return `<div class="scar${o.cls ? " " + o.cls : ""}" data-carousel>
+  <div class="scar-track" tabindex="0" role="region" aria-roledescription="carousel" aria-label="${esc(o.label || "Screens")}. Swipe, or use the previous and next buttons.">
+    <ul class="scar-list">${shots.map((sh, i) => `<li class="scar-slide" role="group" aria-roledescription="slide" aria-label="${i + 1} of ${n}: ${esc(sh.caption || sh.alt)}" data-caption="${esc(sh.caption || "")}">${SmartphoneMockup(sh, { sizes: "(max-width: 700px) 62vw, 260px" })}</li>`).join("")}</ul>
+  </div>
+  <div class="scar-ctl">
+    <button class="scar-btn" type="button" data-dir="-1" aria-label="Previous screen"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <p class="scar-status" aria-live="polite"><b>1</b> / ${n}<span class="scar-cap">${shots[0] && shots[0].caption ? " · " + esc(shots[0].caption) : ""}</span></p>
+    <button class="scar-btn" type="button" data-dir="1" aria-label="Next screen"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
+</div>`;
+  }
+
   const StatusBadge = (p) => `<span class="st-badge st-${STATUS[p.status] || "demo"}"><i aria-hidden="true"></i>${esc(p.status)}</span>`;
 
   /* ---------- Homepage: featured project ---------- */
@@ -61,10 +80,11 @@
     const s = p.screens;
     return `
 <article class="fpj" style="--pacc:${esc(p.accent)}" aria-labelledby="fpj-${esc(p.slug)}">
-  <div class="fpj-media" aria-label="Real screenshots of the ${esc(p.shortName)} website">
+  <div class="fpj-media" role="group" aria-label="Real screenshots of the ${esc(p.shortName)} website">
     ${BrowserFrame(s.desktop, { url: p.liveUrl, cls: "fpj-desk", useSmall: false, sizes: "(max-width: 900px) 92vw, 640px" })}
     <div class="fpj-phones">${s.mobile.slice(0, 2).map((m, i) => SmartphoneMockup(m, { cls: "fpj-ph fpj-ph" + (i + 1) })).join("")}</div>
   </div>
+  ${s.tour && s.tour.length ? `<div class="fpj-mob">${ScreenCarousel(s.tour, { label: "Mobile screens of the " + p.shortName + " website" })}</div>` : ""}
   <div class="fpj-body">
     <p class="fpj-meta"><span class="fpj-num">Project ${esc(p.id)}</span>${StatusBadge(p)}<span class="fpj-type">${esc(p.type)}</span></p>
     <h3 id="fpj-${esc(p.slug)}">${esc(p.name)}</h3>
@@ -241,7 +261,7 @@
 <section class="cs-sec cs-cta" id="start" aria-labelledby="cta-h">
   <div class="container"><div class="cta-card reveal">
     <h2 id="cta-h">${esc(c.title)}</h2><p class="lead">${esc(c.text)}</p>
-    <div class="actions"><a class="btn btn-primary btn-arrow" href="/?project=${esc(p.slug)}&amp;service=${encodeURIComponent("Web Development")}#contact">Start Your Project</a><a class="btn btn-ghost" href="/#services">Explore STB Services</a></div>
+    <div class="actions"><a class="btn btn-primary btn-arrow" href="/?project=${esc(p.slug)}&amp;service=${encodeURIComponent(p.ctaService || "Websites & Web Applications")}#contact">Start Your Project</a><a class="btn btn-ghost" href="/#services">Explore STB Services</a></div>
     <p class="cta-fine">Prefer email? <a href="mailto:samtechbuilds@gmail.com?subject=${encodeURIComponent("Project enquiry (via " + p.shortName + " case study)")}">samtechbuilds@gmail.com</a></p>
   </div></div>
 </section>`;
@@ -267,16 +287,27 @@
     return `<dialog class="lb" id="lightbox" aria-label="Screenshot viewer"><div class="lb-in"><div class="lb-top"><p class="lb-cap" id="lbCap" aria-live="polite"></p><span class="lb-count" id="lbCount"></span><button class="lb-x" type="button" data-lb-close aria-label="Close viewer">&times;</button></div><div class="lb-stage"><button class="lb-nav lb-prev" type="button" data-lb-prev aria-label="Previous screenshot">&#8249;</button><img id="lbImg" alt="" /><button class="lb-nav lb-next" type="button" data-lb-next aria-label="Next screenshot">&#8250;</button></div></div></dialog>`;
   }
 
-  function SubNav() {
+  // Mobile quick-contact bar for case-study pages (shown/hidden by showcase.js).
+  function CaseQuickBar(p, waUrl) {
+    return `<nav class="mobile-sticky ms-case" id="mobileSticky" aria-label="Quick contact"><a class="ms-enquiry" href="/?project=${esc(p.slug)}&amp;service=${encodeURIComponent(p.ctaService || "Websites & Web Applications")}#contact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>Start Your Project</a>${waUrl ? `<a class="ms-wa" href="${esc(waUrl)}" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp (opens WhatsApp)"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.3-.5.1-1 .1-1.7-.1-.4-.1-.9-.3-1.6-.6-2.8-1.2-4.6-4-4.8-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.3-.3.6-.3.7-.3h.6c.2 0 .4 0 .6.5l.9 2.1c.1.1.1.3 0 .5l-.3.5-.4.5c-.1.1-.3.3-.1.6.1.3.7 1.1 1.4 1.8 1 .9 1.8 1.1 2 1.3.3.1.4.1.6-.1l.9-1c.2-.3.4-.2.6-.1l2 1c.3.1.5.2.5.3.1.2.1.6-.1 1.2z"/></svg>WhatsApp</a>` : ""}</nav>`;
+  }
+
+  // Project navigation bar. On case-study pages this is the ONLY navigation (the site header is
+  // not rendered), so it carries a home link, the section links and the main call to action.
+  function SubNav(p) {
     const items = [["overview", "Overview"], ["challenge", "Challenge"], ["solution", "Solution"], ["screens", "Screens"], ["admin", "Admin"], ["tech", "Technology"], ["process", "Process"]];
-    return `<nav class="subnav" id="subnav" aria-label="Case study sections"><div class="container"><ul>${items.map(([k, l]) => `<li><a href="#${k}">${l}</a></li>`).join("")}</ul><a class="btn btn-primary btn-sm" href="#start">Start a Project</a></div></nav>`;
+    return `<nav class="subnav" id="subnav" aria-label="${esc(p ? p.shortName + " case study" : "Case study")}"><div class="container">
+  <a class="subnav-home" href="/" aria-label="Sam Tech Builds — back to home"><img src="/assets/logo-96.png" width="34" height="34" alt="" /><span class="subnav-brand">STB</span></a>
+  <ul>${items.map(([k, l]) => `<li><a href="#${k}">${l}</a></li>`).join("")}</ul>
+  <a class="btn btn-primary btn-sm" href="#start">Start a Project</a>
+</div></nav>`;
   }
 
   function CaseStudyBody(p, all, demos) {
-    return [ProjectHero(p), SubNav(), DeviceShowcase(p), ProjectOverview(p), Challenge(p), FeatureGrid(p), ScreenshotGallery(p), AdminSection(p), TechnologyStack(p), ResponsiveSection(p), ProjectTimeline(p), ProjectCTA(p), RelatedProjects(p, all, demos)].join("\n");
+    return [SubNav(p), ProjectHero(p), DeviceShowcase(p), ProjectOverview(p), Challenge(p), FeatureGrid(p), ScreenshotGallery(p), AdminSection(p), TechnologyStack(p), ResponsiveSection(p), ProjectTimeline(p), ProjectCTA(p), RelatedProjects(p, all, demos)].join("\n");
   }
 
-  const api = { esc, Img, Zoom, BrowserFrame, LaptopMockup, TabletMockup, SmartphoneMockup, DeviceModeSelector, DeviceShowcase, FeaturedProject, FeaturedWork, ProjectHero, ProjectOverview, Challenge, FeatureGrid, ScreenshotGallery, AdminSection, TechnologyStack, ResponsiveSection, ProjectTimeline, ProjectCTA, RelatedProjects, ScreenshotLightbox, SubNav, CaseStudyBody, StatusBadge };
+  const api = { ScreenCarousel, CaseQuickBar, esc, Img, Zoom, BrowserFrame, LaptopMockup, TabletMockup, SmartphoneMockup, DeviceModeSelector, DeviceShowcase, FeaturedProject, FeaturedWork, ProjectHero, ProjectOverview, Challenge, FeatureGrid, ScreenshotGallery, AdminSection, TechnologyStack, ResponsiveSection, ProjectTimeline, ProjectCTA, RelatedProjects, ScreenshotLightbox, SubNav, CaseStudyBody, StatusBadge };
   root.STBShowcase = api;
   if (typeof module !== "undefined") module.exports = api;
 })(typeof window !== "undefined" ? window : globalThis);
